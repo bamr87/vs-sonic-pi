@@ -89,9 +89,16 @@ export class LogManager implements vscode.Disposable {
     this._channel.appendLine(formatted);
   }
 
+  /**
+   * /log/info args: [style, message] — the spider sends
+   * `gui.send("/log/info", style || 0, val || "")`. A lone argument is
+   * taken as the message.
+   */
   private handleInfo(msg: OscMessage): void {
     if (!this.shouldLog("info")) return;
-    const text = String(msg.args[0] ?? "");
+    const text = String(
+      (msg.args.length > 1 ? msg.args[1] : msg.args[0]) ?? ""
+    );
     this._channel.appendLine(formatInfo(text));
   }
 

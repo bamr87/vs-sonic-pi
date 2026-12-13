@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `sonicpi.audioInputs` now takes effect on **Restart Daemon**, as its description says; it was read only once at activation
 - The daemon's port line is parsed only once complete, so a line split across two stdout reads can no longer yield a truncated token
+- Server info messages show their text in the log; `[info] 0` printed the message's style number instead
 
 ### Changed
 

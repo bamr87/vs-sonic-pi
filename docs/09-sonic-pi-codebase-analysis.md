@@ -189,7 +189,7 @@ Sent via the `gui` object (an OSC client pointing at `gui-listen-to-spider` port
 | OSC Path | Args | Purpose |
 |----------|------|---------|
 | `/log/multi_message` | `job_id`, `thread_name`, `runtime`, `N`, `(type, msg)...` | Log entries (main feedback channel) |
-| `/log/info` | `msg` | Informational message |
+| `/log/info` | `style`, `msg` | Informational message (style is an integer; the text is the second argument) |
 | `/error` | `job_id`, `desc`, `backtrace`, `line` | Runtime error |
 | `/syntax_error` | `job_id`, `desc`, `error_line`, `line`, `line_s` | Syntax error |
 | `/buffer/replace` | `buffer_id`, `content`, `line`, `index`, `first_line` | Replace buffer (beautify response) |
