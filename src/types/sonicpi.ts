@@ -38,6 +38,7 @@ export interface SonicPiConfig {
   heartbeatInterval: number;
   sonicPiPath: string;
   audioInputs: boolean;
+  daemonCommand: string[];
   logLevel: LogLevel;
 }
 

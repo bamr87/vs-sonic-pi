@@ -342,6 +342,15 @@
           "default": false,
           "description": "Open audio inputs on the Sonic Pi audio server (needed for live_audio). Off by default: requesting the microphone from VS Code triggers a macOS permission prompt and can silence output when input/output sample rates differ. Restart the daemon after changing."
         },
+        "sonicpi.daemonCommand": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine",
+          "markdownDescription": "Command that starts the Sonic Pi daemon instead of running `daemon.rb` with Ruby — for a Sonic Pi in a container or sandbox, e.g. `[\"/path/to/scripts/local-sonic-pi/sonic-pi-local\", \"daemon\"]`. The extension appends `--no-scsynth-inputs` unless `#sonicpi.audioInputs#` is on, and reads the daemon's port line from its output. Empty = run `daemon.rb` from `#sonicpi.sonicPiPath#`. User settings only."
+        },
         "sonicpi.logLevel": {
           "type": "string",
           "default": "info",

@@ -145,13 +145,13 @@ features:
     docs: "docs/PRD.md"
   - id: SONICPI-015
     title: "Daemon auto-start"
-    description: "Optionally spawn daemon.rb (sonicpi.restartDaemon exists). Not confirmed in code (TBD)."
-    implemented: false
-    status: tbd
+    description: "On connect, spawn Sonic Pi's daemon.rb (Sonic Pi 4 or 5 port line) or the launcher in sonicpi.daemonCommand, keep it alive, and shut it down with /daemon/exit; sonicpi.restartDaemon re-reads settings. Verified against a from-source Sonic Pi 5.0.0 (docs/11-local-sonic-pi.md)."
+    implemented: true
+    status: shipped
     prd: [FR-15]
     surface: ui
-    link: "src"
-    docs: "docs/PRD.md"
+    link: "src/connection/DaemonSpawner.ts"
+    docs: "docs/08-daemon-spawner.md"
   - id: SONICPI-016
     title: "Recording"
     description: "Start/stop/save recording (sonicpi.startRecording/stopRecording/saveRecording). Command registered in package.json."

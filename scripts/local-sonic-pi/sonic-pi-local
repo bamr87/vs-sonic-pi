@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# sonic-pi-local — build Sonic Pi 5 from source and run its server in Podman,
+# with audio going straight to the host's PipeWire. Made for SteamOS (read-only
+# root, no toolchain), but works on any Linux host with Podman and PipeWire.
+#
+#   sonic-pi-local build           clone (if needed) and build Sonic Pi from source
+#   sonic-pi-local daemon [ARGS]   run daemon.rb; this is what sonicpi.daemonCommand calls
+#   sonic-pi-local shell           interactive shell in the build/runtime image
+#   sonic-pi-local image           (re)build the container image only
+#
+# Environment (all optional):
+#   SONIC_PI_SRC    source/install tree     (default: ~/.local/opt/sonic-pi)
+#   SONIC_PI_REF    git tag or branch       (default: v5.0.0)
+#   SONIC_PI_IMAGE  container image name    (default: localhost/sonic-pi-local:<ref>)
+#
+# Guide: docs/11-local-sonic-pi.md
+set -euo pipefail
+
+# From inside a Flatpak sandbox (e.g. Flatpak VS Code) podman lives on the
+# host: re-run this script there. stdio and signals pass through, and
+# --watch-bus ends the host process if the sandboxed caller dies.
+if [ -f /.flatpak-info ] && ! command -v podman >/dev/null 2>&1; then
+  fwd=()
+  for var in SONIC_PI_SRC SONIC_PI_REF SONIC_PI_IMAGE; do
+    [ -n "${!var:-}" ] && fwd+=("--env=$var=${!var}")
+  done
+  exec flatpak-spawn --host --watch-bus "${fwd[@]}" "$(readlink -f "$0")" "$@"
+fi
+
+SRC="${SONIC_PI_SRC:-$HOME/.local/opt/sonic-pi}"
+REF="${SONIC_PI_REF:-v5.0.0}"
+IMAGE="${SONIC_PI_IMAGE:-localhost/sonic-pi-local:${REF#v}}"
+HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/sonic-pi-local"
+
+# stdout is reserved for the daemon's port line, so everything else -> stderr.
+log() { echo "[sonic-pi-local] $*" >&2; }
+die() { log "error: $*"; exit 1; }
+
+command -v podman >/dev/null 2>&1 || die "podman not found"
+
+ensure_image() {
+  podman image exists "$IMAGE" && return
+  log "building image $IMAGE"
+  podman build -t "$IMAGE" -f "$HERE/Containerfile" "$HERE" >&2
+}
+
+# Common `podman run` flags. The source tree is mounted at the same absolute
+# path, so paths mean the same thing inside and outside the container.
+run_flags() {
+  mkdir -p "$CACHE/home"
+  RUN=(
+    --rm --init
+    --network host                # daemon, spider and SuperSonic talk UDP on loopback
+    --userns keep-id              # files written to $SRC / ~/.sonic-pi stay yours
+    --security-opt label=disable
+    -e HOME="$HOME"
+    -e XDG_RUNTIME_DIR="$RUNTIME_DIR"
+    -v "$CACHE/home:$HOME"        # scratch $HOME (cargo, gem caches)...
+    -v "$SRC:$SRC"                # ...with the real install tree on top
+    -w "$SRC/app"
+  )
+}
+
+cmd_image() {
+  podman rmi -f "$IMAGE" >/dev/null 2>&1 || true
+  ensure_image
+}
+
+cmd_build() {
+  if [ ! -d "$SRC/.git" ]; then
+    log "cloning Sonic Pi $REF into $SRC"
+    git clone --depth 1 --branch "$REF" --recurse-submodules --shallow-submodules \
+      https://github.com/sonic-pi-net/sonic-pi.git "$SRC" >&2
+  fi
+  ensure_image
+  run_flags
+  log "building Sonic Pi in $SRC/app (this takes a while the first time)"
+  podman run "${RUN[@]}" \
+    -e CMAKE_BUILD_PARALLEL_LEVEL="$(nproc)" \
+    "$IMAGE" ./linux-build-all.sh >&2
+  log "built: $SRC/app/server/ruby/bin/daemon.rb"
+}
+
+cmd_daemon() {
+  [ -f "$SRC/app/server/ruby/bin/daemon.rb" ] || die "no Sonic Pi in $SRC — run: $0 build"
+  podman image exists "$IMAGE" || die "image $IMAGE missing — run: $0 build"
+  run_flags
+  mkdir -p "$HOME/.sonic-pi"
+  RUN+=(-v "$HOME/.sonic-pi:$HOME/.sonic-pi")   # logs, settings, recordings persist
+  if [ -S "$RUNTIME_DIR/pipewire-0" ]; then
+    RUN+=(-v "$RUNTIME_DIR/pipewire-0:$RUNTIME_DIR/pipewire-0")
+  else
+    log "warning: no PipeWire socket at $RUNTIME_DIR/pipewire-0 — expect no audio"
+  fi
+  exec podman run "${RUN[@]}" "$IMAGE" ruby "$SRC/app/server/ruby/bin/daemon.rb" "$@"
+}
+
+cmd_shell() {
+  ensure_image
+  run_flags
+  [ -S "$RUNTIME_DIR/pipewire-0" ] && RUN+=(-v "$RUNTIME_DIR/pipewire-0:$RUNTIME_DIR/pipewire-0")
+  RUN+=(-v "$HOME/.sonic-pi:$HOME/.sonic-pi")
+  exec podman run -it "${RUN[@]}" "$IMAGE" bash
+}
+
+case "${1:-}" in
+  build)  shift; cmd_build "$@" ;;
+  daemon) shift; cmd_daemon "$@" ;;
+  shell)  shift; cmd_shell "$@" ;;
+  image)  shift; cmd_image "$@" ;;
+  *) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+esac

@@ -186,6 +186,16 @@ If Sonic Pi is installed in a non-standard location:
 }
 ```
 
+### Example: Sonic Pi in a Container or Sandbox
+
+If Sonic Pi runs somewhere the extension cannot start `daemon.rb` directly — a container, or a Flatpak VS Code on Linux — point `sonicpi.daemonCommand` at a launcher that starts the daemon and passes its output through. It can only be set in user settings. [Local Sonic Pi from source](11-local-sonic-pi.md) sets one up with Podman:
+
+```json
+{
+  "sonicpi.daemonCommand": ["/path/to/vs-sonic-pi/scripts/local-sonic-pi/sonic-pi-local", "daemon"]
+}
+```
+
 ### Example: Verbose Logging
 
 ```json

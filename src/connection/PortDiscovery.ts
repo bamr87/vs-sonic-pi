@@ -10,25 +10,33 @@ import { homedir } from "os";
 import { PortMap } from "../types/sonicpi.js";
 
 /**
- * Daemon STDOUT format (8 space-separated integers):
- * daemon gui-listen-to-spider gui-send-to-spider scsynth osc-cues tau tau-phx token
+ * Parse the port line the daemon prints on STDOUT. Two formats exist:
+ *
+ *   Sonic Pi 4 (8 integers):
+ *     daemon gui-listen-to-spider gui-send-to-spider scsynth osc-cues tau tau-phx token
+ *   Sonic Pi 5 (6 integers — SuperSonic replaced scsynth + Tau, so the two
+ *   Tau ports are gone):
+ *     daemon gui-listen-to-spider gui-send-to-spider scsynth osc-cues token
+ *
+ * The token is always last.
  */
 export function parseDaemonOutput(line: string): PortMap | undefined {
   const parts = line.trim().split(/\s+/);
-  if (parts.length < 8) return undefined;
+  if (parts.length !== 6 && parts.length < 8) return undefined;
 
   const nums = parts.map(Number);
-  if (nums.some(isNaN)) return undefined;
+  if (nums.some((n) => !Number.isInteger(n))) return undefined;
 
+  const isV5 = parts.length === 6;
   return {
     daemon: nums[0],
     guiListenToServer: nums[1],
     guiSendToServer: nums[2],
     scsynth: nums[3],
     oscCues: nums[4],
-    tauApi: nums[5],
-    tauPhx: nums[6],
-    token: nums[7],
+    tauApi: isV5 ? 0 : nums[5],
+    tauPhx: isV5 ? 0 : nums[6],
+    token: isV5 ? nums[5] : nums[7],
   };
 }
 

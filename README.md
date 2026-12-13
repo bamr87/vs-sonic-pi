@@ -80,7 +80,7 @@ SONIC_PI_PATH=/path/to/sonic-pi npm run copy-tutorial  # refresh media/tutorial/
 ## Requirements
 
 - **VS Code** 1.109+
-- **Sonic Pi** v4.x running on the same machine (or use GitHub Codespaces — see below)
+- **Sonic Pi** 4 or 5 on the same machine, started by the extension or already running (or use GitHub Codespaces — see below); [build Sonic Pi 5 from source in a container](docs/11-local-sonic-pi.md) on Linux
 
 ## Commands, settings and keybindings
 

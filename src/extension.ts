@@ -36,8 +36,15 @@ export function activate(context: vscode.ExtensionContext): void {
     configDaemonPort: config.daemonPort,
   });
 
+  // Getters, not values: the spawner reads them at spawn time, so changing
+  // these settings takes effect on the next Restart Daemon.
   const daemonSpawner = new DaemonSpawner(sonicPiPath, {
-    audioInputs: config.audioInputs,
+    get audioInputs() {
+      return config.audioInputs;
+    },
+    get daemonCommand() {
+      return config.daemonCommand;
+    },
   });
   context.subscriptions.push(daemonSpawner);
 

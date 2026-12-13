@@ -17,6 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Sonic Pi: New Loop File`** command — opens a ready-to-run starter file with two synced live loops
 - **`Sonic Pi: Open Log`** command and Controls sidebar entry
 - `OscTransport.request()` — send-and-await-reply helper with timeout, now backing ping and beautify
+- **Sonic Pi 5 support** — the daemon's 6-value v5 port line (SuperSonic replaced scsynth and Tau) is parsed alongside the 8-value v4 line; before, the extension could not connect to a Sonic Pi 5 daemon it spawned
+- **`sonicpi.daemonCommand`** setting (user settings only) — start the daemon through a launcher, e.g. a container or a Flatpak sandbox hop, instead of `ruby daemon.rb`
+- **Local Sonic Pi from source** — `scripts/local-sonic-pi/` builds Sonic Pi 5 from source in Podman and runs its server with audio straight to the host's PipeWire ([guide](docs/11-local-sonic-pi.md))
+
+### Fixed
+
+- `sonicpi.audioInputs` now takes effect on **Restart Daemon**, as its description says; it was read only once at activation
+- The daemon's port line is parsed only once complete, so a line split across two stdout reads can no longer yield a truncated token
 
 ### Changed
 

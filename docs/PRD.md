@@ -1036,7 +1036,7 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | [SONICPI-012](../features/features.yml) | Run selection | shipped | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-12 |
 | [SONICPI-013](../features/features.yml) | Error reporting | tbd | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-13 |
 | [SONICPI-014](../features/features.yml) | Status bar | tbd | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-14 |
-| [SONICPI-015](../features/features.yml) | Daemon auto-start | tbd | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-15 |
+| [SONICPI-015](../features/features.yml) | Daemon auto-start | shipped | [`src/connection/DaemonSpawner.ts`](../src/connection/DaemonSpawner.ts) · [`docs/08-daemon-spawner.md`](08-daemon-spawner.md) | FR-15 |
 | [SONICPI-016](../features/features.yml) | Recording | shipped | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-16 |
 | [SONICPI-017](../features/features.yml) | Beautify / Align | shipped | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-17 |
 | [SONICPI-018](../features/features.yml) | Tutorial webview | shipped | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-18 |

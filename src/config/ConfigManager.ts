@@ -53,6 +53,15 @@ export class ConfigManager implements vscode.Disposable {
     return this.cfg.get<boolean>("audioInputs", false);
   }
 
+  /** Launcher command for the daemon; [] (the default) means run daemon.rb. */
+  get daemonCommand(): string[] {
+    const val = this.cfg.get<unknown>("daemonCommand", []);
+    if (!Array.isArray(val)) return [];
+    if (!val.every((part) => typeof part === "string")) return [];
+    if (val.length > 0 && !val[0].trim()) return [];
+    return val as string[];
+  }
+
   get logLevel(): LogLevel {
     const val = this.cfg.get<string>("logLevel", "info");
     const valid: LogLevel[] = ["debug", "info", "warning", "error"];
@@ -71,6 +80,7 @@ export class ConfigManager implements vscode.Disposable {
       heartbeatInterval: this.heartbeatInterval,
       sonicPiPath: this.sonicPiPath,
       audioInputs: this.audioInputs,
+      daemonCommand: this.daemonCommand,
       logLevel: this.logLevel,
     };
   }
