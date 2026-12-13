@@ -182,7 +182,7 @@ Contributions are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md), then open
 
 ## Changelog
 
-Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md), kept by hand in Keep a Changelog format.
+Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md), which release-please generates from Conventional Commit subjects when a release PR is merged.
 
 ## License
 
