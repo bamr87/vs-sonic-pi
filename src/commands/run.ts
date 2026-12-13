@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { ConnectionManager } from "../connection/ConnectionManager.js";
-import { DiagnosticsProvider } from "../language/DiagnosticsProvider.js";
+import { RunRegistry } from "./RunRegistry.js";
 
 /**
  * Stable buffer id for a document. Re-running the same file must reuse the
@@ -19,7 +19,7 @@ export function bufferIdForDocument(documentKey: string): string {
 
 export async function runBuffer(
   connectionManager: ConnectionManager,
-  diagnostics?: DiagnosticsProvider
+  runs: RunRegistry
 ): Promise<void> {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
@@ -27,26 +27,20 @@ export async function runBuffer(
     return;
   }
 
-  const code = editor.document.getText();
-  if (!code.trim()) return;
-
-  const documentKey = editor.document.uri.toString();
-  const bufferId = bufferIdForDocument(documentKey);
-  const workspace = editor.document.uri.fsPath || "untitled";
-
-  diagnostics?.beginRun(editor.document.uri);
+  const run = runs.begin(editor.document);
+  if (!run) return;
 
   await connectionManager.transport!.send(
     "/save-and-run-buffer",
-    bufferId,
-    code,
-    workspace
+    bufferIdForDocument(editor.document.uri.toString()),
+    run.code,
+    run.workspace
   );
 }
 
 export async function runSelection(
   connectionManager: ConnectionManager,
-  diagnostics?: DiagnosticsProvider
+  runs: RunRegistry
 ): Promise<void> {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
@@ -55,27 +49,25 @@ export async function runSelection(
   }
 
   const selection = editor.selection;
-  const code = selection.isEmpty
-    ? editor.document.lineAt(selection.active.line).text
-    : editor.document.getText(selection);
+  const range = selection.isEmpty
+    ? editor.document.lineAt(selection.active.line).range
+    : new vscode.Range(selection.start, selection.end);
 
-  if (!code.trim()) return;
-
-  diagnostics?.beginRun(editor.document.uri);
-
-  await connectionManager.transport!.send("/run-code", code);
+  await runRange(connectionManager, runs, editor.document, range);
 }
 
-/** Run an arbitrary snippet (used by the live_loop CodeLens). */
-export async function runCode(
+/**
+ * Run part of a document (Run Selection, the live_loop CodeLens). The
+ * workspace name tells Sonic Pi 5 to report back which lines play, and the
+ * padding keeps its line numbers those of the document.
+ */
+export async function runRange(
   connectionManager: ConnectionManager,
-  code: string,
-  documentUri?: vscode.Uri,
-  diagnostics?: DiagnosticsProvider
+  runs: RunRegistry,
+  document: vscode.TextDocument,
+  range: vscode.Range
 ): Promise<void> {
-  if (!code.trim()) return;
-  if (documentUri) {
-    diagnostics?.beginRun(documentUri);
-  }
-  await connectionManager.transport!.send("/run-code", code);
+  const run = runs.begin(document, range);
+  if (!run) return;
+  await connectionManager.transport!.send("/run-code", run.code, run.workspace);
 }

@@ -367,9 +367,106 @@
             "Show errors only."
           ],
           "description": "Minimum log level to display in the Sonic Pi Log."
+        },
+        "sonicpi.effects.runFlash": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Light up the code you run for half a second, as the Sonic Pi app does when you press Run. Colour: `sonicpi.runFlashBackground`."
+        },
+        "sonicpi.effects.flashCode": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Light up each line of code as it plays a sound or a `live_loop` goes round. Needs Sonic Pi 5. Colour: `sonicpi.lineFlashBackground`."
+        },
+        "sonicpi.effects.flashGutter": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Also show a dot in the gutter next to each line as it plays. Needs Sonic Pi 5."
+        },
+        "sonicpi.effects.liveLoops": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Mark each running `live_loop` at the end of its first line, with a one-second trace of how much it plays. Needs Sonic Pi 5. Colour: `sonicpi.liveLoopForeground`."
+        },
+        "sonicpi.effects.errorHighlight": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Highlight the line of an error, pink for a runtime error and blue for a syntax error, with the message at the end of the line. Colours: `sonicpi.runtimeErrorBackground`, `sonicpi.syntaxErrorBackground`."
         }
       }
     },
+    "colors": [
+      {
+        "id": "sonicpi.runFlashBackground",
+        "description": "Background of the code you run, for half a second after Run.",
+        "defaults": {
+          "dark": "#ff149326",
+          "light": "#ff14931a",
+          "highContrast": "#ff149340",
+          "highContrastLight": "#ff149326"
+        }
+      },
+      {
+        "id": "sonicpi.lineFlashBackground",
+        "description": "Background of a line of Sonic Pi code while it plays.",
+        "defaults": {
+          "dark": "#ff14935a",
+          "light": "#ff14935a",
+          "highContrast": "#ff149380",
+          "highContrastLight": "#ff149366"
+        }
+      },
+      {
+        "id": "sonicpi.liveLoopForeground",
+        "description": "Colour of the marker after a running live_loop.",
+        "defaults": {
+          "dark": "#ff1493",
+          "light": "#c2006b",
+          "highContrast": "#ff69b4",
+          "highContrastLight": "#a0005a"
+        }
+      },
+      {
+        "id": "sonicpi.runtimeErrorBackground",
+        "description": "Background of the line of a Sonic Pi runtime error.",
+        "defaults": {
+          "dark": "#ff149326",
+          "light": "#ff14931f",
+          "highContrast": "#ff149340",
+          "highContrastLight": "#ff149326"
+        }
+      },
+      {
+        "id": "sonicpi.runtimeErrorForeground",
+        "description": "Colour of a runtime error message at the end of its line, and of its mark in the overview ruler.",
+        "defaults": {
+          "dark": "#ff1493",
+          "light": "#c2006b",
+          "highContrast": "#ff69b4",
+          "highContrastLight": "#a0005a"
+        }
+      },
+      {
+        "id": "sonicpi.syntaxErrorBackground",
+        "description": "Background of the line of a Sonic Pi syntax error.",
+        "defaults": {
+          "dark": "#1e90ff26",
+          "light": "#4c83ff1f",
+          "highContrast": "#1e90ff40",
+          "highContrastLight": "#003cc726"
+        }
+      },
+      {
+        "id": "sonicpi.syntaxErrorForeground",
+        "description": "Colour of a syntax error message at the end of its line, and of its mark in the overview ruler.",
+        "defaults": {
+          "dark": "#1e90ff",
+          "light": "#0050c8",
+          "highContrast": "#6cb6ff",
+          "highContrastLight": "#003cc7"
+        }
+      }
+    ],
     "snippets": [
       {
         "language": "sonicpi",

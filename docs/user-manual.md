@@ -124,6 +124,32 @@ Runtime errors and syntax errors from Sonic Pi appear directly in VS Code:
 - Inline squiggly underlines on the error line
 - Entries in the **Problems** panel (`Ctrl+Shift+M`)
 - Errors clear when you edit the file
+- The error line itself is highlighted, pink for a runtime error and blue for a syntax error, with the message at the end of the line (see [Run Effects](#run-effects))
+
+When you run a selection or a single `live_loop`, errors are reported at their line in the file, not their line within the selection.
+
+### Run Effects
+
+Like the Sonic Pi app, the editor shows what your code is doing while it plays:
+
+- **Run flash:** the code you run lights up for half a second.
+- **Line flash:** each line lights up as it plays a sound, and each `live_loop`'s first and last lines light up every time round.
+- **Live loop markers:** a running `live_loop` shows `● ▁▂▆▁▄▁▆▁` after its first line, a one-second trace of how busy it is. The marker goes when the loop stops.
+- **Error highlight:** the line of an error is washed pink (runtime) or blue (syntax), with the message after it.
+- **Run count:** the status bar shows `Sonic Pi: 2 runs` while code is running.
+
+Line flashes, live loop markers and the run count need Sonic Pi 5; the run flash and error highlights work with Sonic Pi 4 too. The effects follow your edits, so typing above a playing loop keeps its flashes on the right lines.
+
+Each effect has a setting (`sonicpi.effects.runFlash`, `flashCode`, `flashGutter`, `liveLoops`, `errorHighlight`); `flashGutter` also puts a dot in the gutter and is off by default. If VS Code's **Reduce Motion** (`workbench.reduceMotion`) is `on`, nothing flashes and the loop marker reads `● live`. To change the colours, set them in your settings:
+
+```jsonc
+"workbench.colorCustomizations": {
+  "sonicpi.lineFlashBackground": "#00b4ff55",
+  "sonicpi.liveLoopForeground": "#00b4ff"
+}
+```
+
+The colours are `sonicpi.runFlashBackground`, `sonicpi.lineFlashBackground`, `sonicpi.liveLoopForeground`, `sonicpi.runtimeErrorBackground`, `sonicpi.runtimeErrorForeground`, `sonicpi.syntaxErrorBackground` and `sonicpi.syntaxErrorForeground`.
 
 ---
 

@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { LogLevel, SonicPiConfig } from "../types/sonicpi.js";
+import { EffectsConfig, LogLevel, SonicPiConfig } from "../types/sonicpi.js";
 
 export class ConfigManager implements vscode.Disposable {
   private readonly _onDidChangeConfig =
@@ -10,7 +10,10 @@ export class ConfigManager implements vscode.Disposable {
 
   constructor() {
     this._disposable = vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration("sonicpi")) {
+      if (
+        e.affectsConfiguration("sonicpi") ||
+        e.affectsConfiguration("workbench.reduceMotion")
+      ) {
         this._onDidChangeConfig.fire(this.getAll());
       }
     });
@@ -68,6 +71,29 @@ export class ConfigManager implements vscode.Disposable {
     return valid.includes(val as LogLevel) ? (val as LogLevel) : "info";
   }
 
+  /**
+   * Run effects in the editor. VS Code's own `workbench.reduceMotion` is
+   * read here too, so effects stop flashing when the user asks for less
+   * motion ("auto" follows the OS, which extensions cannot read).
+   */
+  get effects(): EffectsConfig {
+    const flag = (key: string, fallback: boolean): boolean => {
+      const val = this.cfg.get<unknown>(`effects.${key}`, fallback);
+      return typeof val === "boolean" ? val : fallback;
+    };
+    const reduceMotion = vscode.workspace
+      .getConfiguration("workbench")
+      .get<string>("reduceMotion", "auto");
+    return {
+      runFlash: flag("runFlash", true),
+      flashCode: flag("flashCode", true),
+      flashGutter: flag("flashGutter", false),
+      liveLoops: flag("liveLoops", true),
+      errorHighlight: flag("errorHighlight", true),
+      reduceMotion: reduceMotion === "on",
+    };
+  }
+
   getAll(): SonicPiConfig {
     return {
       osc: {
@@ -82,6 +108,7 @@ export class ConfigManager implements vscode.Disposable {
       audioInputs: this.audioInputs,
       daemonCommand: this.daemonCommand,
       logLevel: this.logLevel,
+      effects: this.effects,
     };
   }
 

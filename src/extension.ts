@@ -6,8 +6,10 @@ import { ConnectionManager } from "./connection/ConnectionManager.js";
 import { PortDiscovery } from "./connection/PortDiscovery.js";
 import { DaemonSpawner } from "./connection/DaemonSpawner.js";
 import { CommandHandler } from "./commands/index.js";
+import { RunRegistry } from "./commands/RunRegistry.js";
 import { LogManager } from "./log/LogManager.js";
 import { StatusBarManager } from "./ui/StatusBarManager.js";
+import { RunEffects } from "./ui/RunEffects.js";
 import { AudioStreamWebview } from "./ui/AudioStreamWebview.js";
 import { CompletionProvider } from "./language/CompletionProvider.js";
 import { HoverProvider } from "./language/HoverProvider.js";
@@ -59,12 +61,26 @@ export function activate(context: vscode.ExtensionContext): void {
   logManager.logLevel = config.logLevel;
   context.subscriptions.push(logManager);
 
-  const diagnosticsProvider = new DiagnosticsProvider();
+  // Every run this window sends, so server messages about a run (flashes,
+  // live_loop scopes, errors) find their way back to its document.
+  const runRegistry = new RunRegistry();
+  context.subscriptions.push(runRegistry);
+
+  const diagnosticsProvider = new DiagnosticsProvider(runRegistry);
   context.subscriptions.push(diagnosticsProvider);
+
+  const runEffects = new RunEffects(
+    runRegistry,
+    () => config.effects,
+    context.extensionUri
+  );
+  context.subscriptions.push(runEffects);
 
   connectionManager.onDidReceiveMessage((msg) => {
     logManager.handleMessage(msg);
+    runRegistry.handleMessage(msg);
     diagnosticsProvider.handleMessage(msg);
+    runEffects.handleMessage(msg);
 
     // The daemon reports which audio devices scsynth opened. Surface the
     // output device: scsynth keeps the device that was the system default
@@ -92,13 +108,13 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const commandHandler = new CommandHandler(
     connectionManager,
-    diagnosticsProvider,
+    runRegistry,
     logManager
   );
   commandHandler.registerAll(context);
   context.subscriptions.push(commandHandler);
 
-  const statusBar = new StatusBarManager(connectionManager);
+  const statusBar = new StatusBarManager(connectionManager, runRegistry);
   context.subscriptions.push(statusBar);
 
   const controlsTree = new ControlsTreeProvider(connectionManager);
@@ -186,10 +202,16 @@ export function activate(context: vscode.ExtensionContext): void {
 
   config.onDidChangeConfig((cfg) => {
     logManager.logLevel = cfg.logLevel;
+    runEffects.refresh();
   });
 
   let codespaceNotified = false;
   connectionManager.onDidChangeState((state) => {
+    if (state === "disconnected") {
+      // Nothing plays without a server: drop run counts and loop markers.
+      runRegistry.resetRuns();
+      runEffects.reset();
+    }
     if (state === "connected") {
       logManager.show();
 

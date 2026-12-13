@@ -1,10 +1,10 @@
 # Status Bar Manager
 
-> `StatusBarManager`, the persistent status bar indicator that shows the connection state and connects or disconnects on click.
+> `StatusBarManager`, the persistent status bar indicator that shows the connection state and the number of running runs, and connects or disconnects on click.
 
 **Module:** `src/ui/StatusBarManager.ts`  
-**Phase:** 1 (MVP)  
-**Dependencies:** `ConnectionManager`
+**Phase:** 1 (MVP); run count Phase 2 (FR-14)  
+**Dependencies:** `ConnectionManager`, `RunRegistry`
 
 ---
 
@@ -62,6 +62,12 @@ VS Code uses [Codicons](https://microsoft.github.io/vscode-codicons/dist/codicon
 - `$(check)` — a checkmark (indicates "good" or "active")
 
 The `~spin` modifier on `$(sync)` adds a CSS spin animation.
+
+---
+
+## Active Run Count
+
+While connected, the item also counts the jobs Sonic Pi reports as running (PRD FR-14). `RunRegistry` follows `/run/started`, `/run/ended` and `/runs/all-completed` and fires `onDidChangeActiveRuns`; the item then reads `$(pulse) Sonic Pi: 1 run` or `$(pulse) Sonic Pi: 2 runs`, with a tooltip naming Shift+F5 to stop them. A run with a `live_loop` keeps going until the loop stops. With no runs, or when not connected, the item shows the connection state as above; the count is dropped when the connection goes. Sonic Pi 4 does not send these messages, so it never shows a count. The text comes from `statusBarContent(state, activeRuns)`, which is unit-tested on its own ([12-run-effects.md](12-run-effects.md)).
 
 ---
 

@@ -2,9 +2,9 @@ import * as vscode from "vscode";
 import { readdir } from "fs/promises";
 import { join } from "path";
 import { ConnectionManager } from "../connection/ConnectionManager.js";
-import { DiagnosticsProvider } from "../language/DiagnosticsProvider.js";
 import { LogManager } from "../log/LogManager.js";
-import { runBuffer, runSelection, runCode } from "./run.js";
+import { RunRegistry } from "./RunRegistry.js";
+import { runBuffer, runSelection, runRange } from "./run.js";
 import { beautifyBuffer } from "./beautify.js";
 import { stopAllJobs } from "./stop.js";
 
@@ -30,20 +30,20 @@ export class CommandHandler implements vscode.Disposable {
 
   constructor(
     private readonly _connectionManager: ConnectionManager,
-    private readonly _diagnostics?: DiagnosticsProvider,
+    private readonly _runs: RunRegistry,
     private readonly _logManager?: LogManager
   ) {}
 
   registerAll(context: vscode.ExtensionContext): void {
     this._register(context, "sonicpi.run", () =>
       this.withConnectionGuard(() =>
-        runBuffer(this._connectionManager, this._diagnostics)
+        runBuffer(this._connectionManager, this._runs)
       )
     );
 
     this._register(context, "sonicpi.runSelection", () =>
       this.withConnectionGuard(() =>
-        runSelection(this._connectionManager, this._diagnostics)
+        runSelection(this._connectionManager, this._runs)
       )
     );
 
@@ -150,8 +150,12 @@ export class CommandHandler implements vscode.Disposable {
       Math.min(endLine, document.lineCount - 1),
       Number.MAX_SAFE_INTEGER
     );
-    const code = document.getText(document.validateRange(range));
-    await runCode(this._connectionManager, code, uri, this._diagnostics);
+    await runRange(
+      this._connectionManager,
+      this._runs,
+      document,
+      document.validateRange(range)
+    );
   }
 
   private async newLoopFile(): Promise<void> {

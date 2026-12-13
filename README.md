@@ -34,6 +34,10 @@ Connects to a running Sonic Pi instance over OSC with automatic port discovery, 
 
 Sonic Pi runtime errors and syntax errors appear inline in the editor and in the Problems panel — no need to switch windows.
 
+### Run Effects
+
+See your music play in the code, as in the Sonic Pi app: the code you run lights up, each line lights up as it plays, running `live_loop`s show a live activity trace, and error lines are washed pink or blue with the message beside them. The status bar counts running runs. Line flashes and loop markers need Sonic Pi 5.
+
 ### 55 Bundled Examples
 
 Browse and open examples organized by difficulty: Apprentice, Illusionist, Magician, and Wizard.

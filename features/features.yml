@@ -127,22 +127,22 @@ features:
     docs: "docs/PRD.md"
   - id: SONICPI-013
     title: "Error reporting"
-    description: "Parse /error into the Problems panel and inline diagnostics. Not confirmed in code (TBD)."
-    implemented: false
-    status: tbd
+    description: "/error and /syntax_error become diagnostics in the Problems panel and inline, on the document and line that ran (the job's workspace, through edits made since); errors from a selection or live_loop CodeLens land on their file line. Verified against a from-source Sonic Pi 5.0.0."
+    implemented: true
+    status: shipped
     prd: [FR-13]
     surface: ui
-    link: "src"
-    docs: "docs/PRD.md"
+    link: "src/language/DiagnosticsProvider.ts"
+    docs: "docs/04-language-provider.md"
   - id: SONICPI-014
     title: "Status bar"
-    description: "Connection state and active run count. Not confirmed in code (TBD)."
-    implemented: false
-    status: tbd
+    description: "Connection state, and while connected the number of running runs from Sonic Pi 5's /run/started, /run/ended and /runs/all-completed. Verified against a from-source Sonic Pi 5.0.0."
+    implemented: true
+    status: shipped
     prd: [FR-14]
     surface: ui
-    link: "src"
-    docs: "docs/PRD.md"
+    link: "src/ui/StatusBarManager.ts"
+    docs: "docs/06-status-bar.md"
   - id: SONICPI-015
     title: "Daemon auto-start"
     description: "On connect, spawn Sonic Pi's daemon.rb (Sonic Pi 4 or 5 port line) or the launcher in sonicpi.daemonCommand, keep it alive, and shut it down with /daemon/exit; sonicpi.restartDaemon re-reads settings. Verified against a from-source Sonic Pi 5.0.0 (docs/11-local-sonic-pi.md)."
@@ -224,3 +224,12 @@ features:
     surface: docs
     link: "docs/constitution.md"
     docs: "docs/PRD.md"
+  - id: SONICPI-024
+    title: "Run effects"
+    description: "The Sonic Pi app's run-time feedback in the editor: the code that ran lights up, lines light up as they play (/flash), running live_loops carry a marker with an activity trace (/live_loop/scope), and error lines are washed pink or blue with their message. Mapped through edits; sonicpi.effects.* settings, theme colours, Reduce Motion. Line flashes and loop markers need Sonic Pi 5. Verified against a from-source Sonic Pi 5.0.0."
+    implemented: true
+    status: shipped
+    prd: [FR-23]
+    surface: ui
+    link: "src/ui/RunEffects.ts"
+    docs: "docs/12-run-effects.md"
