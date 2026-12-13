@@ -99,6 +99,13 @@ const CONTROLS: ControlItem[] = [
     group: "Tools",
   },
   {
+    id: "showVisuals",
+    label: "Show Visuals",
+    icon: "graph",
+    command: "sonicpi.showVisuals",
+    group: "Tools",
+  },
+  {
     id: "openExamples",
     label: "Open Examples",
     icon: "file-code",
