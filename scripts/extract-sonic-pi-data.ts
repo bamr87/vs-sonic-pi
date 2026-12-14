@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync } from "fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "fs";
 import { resolve, dirname } from "path";
 
 const SONIC_PI_ROOT =
@@ -525,6 +525,17 @@ function main() {
     SONIC_PI_ROOT,
     "app/server/ruby/lib/sonicpi/scale.rb"
   );
+
+  // Check every input before reading any, so a wrong SONIC_PI_PATH fails with
+  // one actionable line instead of an ENOENT stack trace.
+  for (const input of [synthsPath, fxPath, samplesPath, scaleRbPath]) {
+    if (!existsSync(input)) {
+      console.error(
+        `error: missing ${input} — set SONIC_PI_PATH to a Sonic Pi checkout (SONIC_PI_PATH=${process.env.SONIC_PI_PATH ?? "<unset>"})`
+      );
+      process.exit(1);
+    }
+  }
 
   console.log(`Reading cheatsheets from: ${SONIC_PI_ROOT}`);
 
