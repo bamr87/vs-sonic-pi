@@ -142,6 +142,11 @@
         "command": "sonicpi.openLog",
         "title": "Sonic Pi: Open Log",
         "icon": "$(output)"
+      },
+      {
+        "command": "sonicpi.showVisuals",
+        "title": "Sonic Pi: Show Visuals (Timeline, Process, Piano Roll)",
+        "icon": "$(graph)"
       }
     ],
     "menus": {
@@ -206,6 +211,13 @@
           "title": "Sonic Pi",
           "icon": "images/sonic-pi-icon.png"
         }
+      ],
+      "panel": [
+        {
+          "id": "sonicpiVisuals",
+          "title": "Sonic Pi Visuals",
+          "icon": "media/visuals/visuals.svg"
+        }
       ]
     },
     "views": {
@@ -221,6 +233,13 @@
         {
           "id": "sonicpi.tutorialTree",
           "name": "Tutorial"
+        }
+      ],
+      "sonicpiVisuals": [
+        {
+          "type": "webview",
+          "id": "sonicpi.visuals",
+          "name": "Visuals"
         }
       ]
     },

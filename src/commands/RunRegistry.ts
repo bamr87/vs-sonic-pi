@@ -55,6 +55,8 @@ interface RunSnapshot {
   readonly uriKey: string;
   readonly tracker: LineTracker;
   readonly whole: boolean;
+  /** The run's first document line (0-based) when it was sent. */
+  readonly startLine: number;
   lastUsed: number;
 }
 
@@ -206,6 +208,7 @@ export class RunRegistry implements vscode.Disposable {
       uriKey,
       tracker: new LineTracker(document.lineCount),
       whole,
+      startLine,
       lastUsed: ++this._clock,
     };
     this._snapshots.delete(workspace);
@@ -230,6 +233,16 @@ export class RunRegistry implements vscode.Disposable {
     if (current === undefined) return undefined;
     snapshot.lastUsed = ++this._clock;
     return { uri: snapshot.uri, line: current };
+  }
+
+  /**
+   * Where the code sent as `workspace` starts now, or undefined for a
+   * workspace this window did not send.
+   */
+  resolveStart(workspace: string): RunLocation | undefined {
+    const snapshot = this._snapshots.get(workspace);
+    if (!snapshot) return undefined;
+    return this.resolve(workspace, snapshot.startLine + 1) ?? { uri: snapshot.uri, line: 0 };
   }
 
   /**

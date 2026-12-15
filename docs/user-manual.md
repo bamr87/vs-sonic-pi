@@ -151,6 +151,16 @@ Each effect has a setting (`sonicpi.effects.runFlash`, `flashCode`, `flashGutter
 
 The colours are `sonicpi.runFlashBackground`, `sonicpi.lineFlashBackground`, `sonicpi.liveLoopForeground`, `sonicpi.runtimeErrorBackground`, `sonicpi.runtimeErrorForeground`, `sonicpi.syntaxErrorBackground` and `sonicpi.syntaxErrorForeground`.
 
+### Visuals Panel
+
+The **Sonic Pi Visuals** tab in the bottom panel shows the music as it plays. Open it from the panel, with **Sonic Pi: Show Visuals**, or from **Show Visuals** in the Controls view. It has three tabs:
+
+- **Timeline:** a lane for each thread (`⟳` a `live_loop`, `⇉` an `in_thread`, `▶` a run's main code) scrolling towards a pink "now" line. Notes are bars as long as they sound, labelled with their notes; samples are diamonds; a thin line marks each time a loop goes round; a dashed line shows a thread waiting in `sync`, and an arrow joins the cue that wakes it. Run starts, ends and errors are marked across the lanes.
+- **Process:** each run, with a table of its threads: playing, idle, waiting for a cue or stopped; how many times each loop has gone round; how many sounds it has played; its activity over the last four seconds; its last sound; and a link to its code. Underneath, which threads cue which.
+- **Piano roll:** the notes against a keyboard, keys lighting up as they sound, with a row for each sample underneath. In a short panel it shows only the pitches played.
+
+Each thread keeps its colour in every tab. Hover over anything to see what it is; click a lane, a note or a code link to open the thread's code. **Show** picks how many seconds are shown (5 to 60), **Pause** freezes the view (what plays is still recorded) and **Clear** starts afresh. The panel keeps the last minute, so it can be opened after the music has started. The timeline, piano roll and thread table work with Sonic Pi 4 and 5; run rows, code links and stopped states need Sonic Pi 5. With Reduce Motion on, the views redraw once a second instead of scrolling.
+
 ---
 
 ## Connection

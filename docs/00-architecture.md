@@ -41,6 +41,9 @@ extension.ts (entry point)
     │
     ├── RunEffects ················· 12-run-effects.md
     │
+    ├── VisualsView ················ 13-visuals-panel.md
+    │       └── VisualsModel
+    │
     ├── StatusBarManager ··········· 06-status-bar.md
     │
     └── ConfigManager ·············· 07-config-manager.md
@@ -62,6 +65,7 @@ For someone new to the codebase, the recommended reading order is:
 8. **[06 — Status Bar](./06-status-bar.md)** — Small but important UI piece.
 9. **[08 — Daemon Spawner](./08-daemon-spawner.md)** — Advanced: auto-starting the server.
 10. **[12 — Run Effects](./12-run-effects.md)** — How server messages about a run find their way back to the editor as flashes, live loop markers and error highlights.
+11. **[13 — Visuals Panel](./13-visuals-panel.md)** — The bottom panel's timeline, process view and piano roll, built from the server's log messages.
 
 ---
 

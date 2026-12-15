@@ -57,6 +57,10 @@ export const workspace = {
   get textDocuments() {
     return __test.textDocuments;
   },
+  openTextDocument: (uri: any) =>
+    Promise.resolve(
+      __test.textDocuments.find((d) => d.uri?.toString() === uri?.toString()) ?? { uri }
+    ),
 };
 
 let decorationTypeCount = 0;
@@ -75,6 +79,8 @@ export const window = {
     options,
     dispose: () => {},
   }),
+  showTextDocument: (document: any, _options?: any) => Promise.resolve({ document }),
+  registerWebviewViewProvider: (..._args: any[]) => ({ dispose: () => {} }),
   createStatusBarItem: (..._args: any[]) => ({
     text: "",
     tooltip: undefined as any,

@@ -38,6 +38,10 @@ Sonic Pi runtime errors and syntax errors appear inline in the editor and in the
 
 See your music play in the code, as in the Sonic Pi app: the code you run lights up, each line lights up as it plays, running `live_loop`s show a live activity trace, and error lines are washed pink or blue with the message beside them. The status bar counts running runs. Line flashes and loop markers need Sonic Pi 5.
 
+### Visuals Panel
+
+The **Sonic Pi Visuals** tab in the bottom panel shows your music as it plays: a timeline with a lane per thread (notes, samples, loop iterations, and arrows where a cue wakes a `sync`), a process view of runs and threads with their state and activity, and a piano roll. Click a thread to jump to its code.
+
 ### 55 Bundled Examples
 
 Browse and open examples organized by difficulty: Apprentice, Illusionist, Magician, and Wizard.
