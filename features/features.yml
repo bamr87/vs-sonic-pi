@@ -235,7 +235,7 @@ features:
     docs: "docs/12-run-effects.md"
   - id: SONICPI-025
     title: "Visuals panel"
-    description: "Sonic Pi Visuals in the bottom panel: a timeline of threads (notes, samples, loop iterations, cues, syncs), a process view of runs and threads (state, iterations, sounds, activity, code location) and a piano roll that folds to the pitches played when space is short. Built from /log/multi_message, /incoming/osc, /live_loop/scope* and /run/*; clicking a thread opens its code. Verified against a from-source Sonic Pi 5.0.0."
+    description: "Sonic Pi Visuals in the bottom panel: a timeline of threads (notes, samples, loop iterations, cues, syncs), a process view of runs and threads (state, iterations, sounds, activity, code location) and a piano roll that folds to the pitches played when space is short. Built from /log/multi_message, /incoming/osc, /live_loop/scope* and /run/*; clicking a thread opens its code. When code run from the editor turns sound logging off (`use_debug false`, `with_debug false`), the empty panel and the run's Process row say so and link the line. Verified against a from-source Sonic Pi 5.0.0."
     implemented: true
     status: shipped
     prd: [FR-24]

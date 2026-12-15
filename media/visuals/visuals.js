@@ -4,7 +4,9 @@
 import {
   activityTrace,
   cuePairs,
+  debugOffHint,
   describeEvent,
+  emptyMessage,
   eventEnd,
   formatDuration,
   inWindow,
@@ -187,13 +189,32 @@ function updateChrome() {
         : "Not connected";
   status.className = `status ${S.paused ? "paused" : running ? "live" : ""}`;
   const empty = $("empty");
-  const nothing = S.events.length === 0 && S.threads.length === 0;
-  empty.hidden = !nothing;
-  if (nothing) {
-    empty.textContent = S.connected
-      ? "Run some Sonic Pi code (F5) to see its timeline, threads and piano roll here."
-      : "Not connected to Sonic Pi. Connect, then run some code to see it here.";
+  const message = emptyMessage({ events: S.events, threads: S.threads, runs: S.runs, connected: S.connected, tab: S.tab });
+  empty.hidden = !message;
+  // This runs every frame: rebuild the text only when it changes.
+  const key = message ? JSON.stringify(message) : "";
+  if (message && empty.dataset.key !== key) {
+    empty.dataset.key = key;
+    // One child: the overlay is a flex box, which would trim the spaces
+    // around each text node if they were its items.
+    const line = el("span");
+    line.append(...richText(message, false));
+    empty.replaceChildren(line);
   }
+}
+
+/** Strings, `{ code }` and `{ where, job }` parts as nodes; `links` makes `where` a button. */
+function richText(parts, links) {
+  return parts.map((p) => {
+    if (typeof p === "string") return document.createTextNode(p);
+    if (p.code !== undefined) return text("code", p.code);
+    if (!links) return document.createTextNode(p.where);
+    const btn = text("button", p.where, "link");
+    btn.dataset.debugOff = String(p.job);
+    btn.dataset.focusKey = `debug:${p.job}`;
+    btn.title = "Open this line";
+    return btn;
+  });
 }
 
 function selectTab(tab) {
@@ -669,6 +690,11 @@ function renderProcess() {
     head.append(text("span", age, "muted"));
     if (run.error) head.append(" ", text("span", `⚠ ${run.error}`, "error"));
     section.append(head);
+    if (run.debugOff) {
+      const hint = el("p", "hint");
+      hint.append(...richText(debugOffHint(run), run.debugOff.canReveal));
+      section.append(hint);
+    }
     const threads = byJob.get(run.job) ?? [];
     if (threads.length) section.append(threadTable(threads, recent, t1));
     frag.append(section);
@@ -769,6 +795,8 @@ processRoot.addEventListener("pointerdown", () => {
 processRoot.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-thread]");
   if (btn) vscode.postMessage({ type: "reveal", thread: btn.dataset.thread });
+  const line = e.target.closest("button[data-debug-off]");
+  if (line) vscode.postMessage({ type: "revealDebugOff", job: Number(line.dataset.debugOff) });
 });
 
 // ---------------------------------------------------------------- hover and click

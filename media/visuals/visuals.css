@@ -102,6 +102,11 @@ canvas { display: block; width: 100%; height: 100%; }
 .file { font-family: var(--vscode-editor-font-family); font-weight: normal; }
 .muted { color: var(--vscode-descriptionForeground); font-weight: normal; }
 .error { color: var(--vscode-errorForeground); font-weight: normal; }
+.hint { margin: 0 0 6px; color: var(--vscode-descriptionForeground); }
+.hint code, .empty code {
+  font-family: var(--vscode-editor-font-family);
+  color: var(--vscode-textPreformat-foreground, var(--vscode-foreground));
+}
 table { border-collapse: collapse; width: auto; }
 th {
   text-align: left;

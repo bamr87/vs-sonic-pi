@@ -2,7 +2,7 @@ import { randomBytes } from "crypto";
 import * as vscode from "vscode";
 import { RunLocation, RunRegistry } from "../commands/RunRegistry.js";
 import { OscMessage } from "../types/osc.js";
-import { ThreadInfo, VisualsModel, runLabel } from "./VisualsModel.js";
+import { DebugOff, RunInfo, ThreadInfo, VisualsModel, runLabel } from "./VisualsModel.js";
 
 export type VisualsTab = "timeline" | "process" | "pianoRoll";
 export const VISUALS_TABS: readonly VisualsTab[] = ["timeline", "process", "pianoRoll"];
@@ -15,6 +15,11 @@ export interface VisualsSettings {
 export interface ThreadView extends ThreadInfo {
   where?: string;
   canReveal: boolean;
+}
+
+/** A run as the panel gets it: where its logging-off line is now, if known. */
+export interface RunView extends Omit<RunInfo, "debugOff"> {
+  debugOff?: DebugOff & { where?: string; canReveal: boolean };
 }
 
 /** How often new events are sent to a visible panel. */
@@ -35,13 +40,18 @@ export class VisualsView implements vscode.WebviewViewProvider, vscode.Disposabl
   private _pendingTab: VisualsTab | undefined;
   private _timer: ReturnType<typeof setTimeout> | undefined;
   private _viewDisposables: vscode.Disposable[] = [];
+  private readonly _disposables: vscode.Disposable[] = [];
 
   constructor(
     private readonly _model: VisualsModel,
     private readonly _runs: RunRegistry,
     private readonly _extensionUri: vscode.Uri,
     private readonly _settings: () => VisualsSettings
-  ) {}
+  ) {
+    this._disposables.push(
+      _runs.onDidStartRun((run) => _model.runCode(run.workspace, run.code))
+    );
+  }
 
   resolveWebviewView(view: vscode.WebviewView): void {
     this._disposeView();
@@ -158,11 +168,13 @@ export class VisualsView implements vscode.WebviewViewProvider, vscode.Disposabl
     this._timer = undefined;
     this._disposeView();
     this._view = undefined;
+    for (const d of this._disposables) d.dispose();
+    this._disposables.length = 0;
   }
 
   private _onMessage(raw: unknown): void {
     if (!raw || typeof raw !== "object") return;
-    const msg = raw as { type?: unknown; thread?: unknown };
+    const msg = raw as { type?: unknown; thread?: unknown; job?: unknown };
     switch (msg.type) {
       case "ready":
         this._ready = true;
@@ -176,6 +188,9 @@ export class VisualsView implements vscode.WebviewViewProvider, vscode.Disposabl
       case "reveal":
         if (typeof msg.thread === "string") void this.reveal(msg.thread);
         break;
+      case "revealDebugOff":
+        if (typeof msg.job === "number") void this.revealDebugOff(msg.job);
+        break;
       case "clear":
         this._model.clear();
         this._sendSnapshot();
@@ -187,7 +202,17 @@ export class VisualsView implements vscode.WebviewViewProvider, vscode.Disposabl
   async reveal(threadKey: string): Promise<boolean> {
     const th = this._model.thread(threadKey);
     const loc = th ? this._locate(th) : undefined;
-    if (!loc) return false;
+    return loc ? this._open(loc) : false;
+  }
+
+  /** Open the line where run `job`'s code turns sound logging off. */
+  async revealDebugOff(job: number): Promise<boolean> {
+    const run = this._model.run(job);
+    const loc = run?.debugOff ? this._runs.resolve(run.workspace, run.debugOff.line) : undefined;
+    return loc ? this._open(loc) : false;
+  }
+
+  private async _open(loc: RunLocation): Promise<boolean> {
     const doc = await vscode.workspace.openTextDocument(loc.uri);
     const pos = new vscode.Position(loc.line, 0);
     await vscode.window.showTextDocument(doc, {
@@ -217,6 +242,21 @@ export class VisualsView implements vscode.WebviewViewProvider, vscode.Disposabl
     });
   }
 
+  private _runViews(runs: RunInfo[]): RunView[] {
+    return runs.map((run) => {
+      if (!run.debugOff) return run;
+      const loc = this._runs.resolve(run.workspace, run.debugOff.line);
+      return {
+        ...run,
+        debugOff: {
+          ...run.debugOff,
+          canReveal: loc !== undefined,
+          where: loc ? `${runLabel(loc.uri.fsPath || loc.uri.toString())}:${loc.line + 1}` : undefined,
+        },
+      };
+    });
+  }
+
   private _config(): { reduceMotion: boolean; connected: boolean } {
     return { reduceMotion: this._settings().reduceMotion, connected: this._connected };
   }
@@ -239,14 +279,14 @@ export class VisualsView implements vscode.WebviewViewProvider, vscode.Disposabl
     if (events.length) this._post({ type: "events", now: Date.now(), events });
     if (this._model.changed) {
       const state = this._model.state();
-      this._post({ type: "state", ...state, threads: this._threadViews(state.threads) });
+      this._post({ type: "state", ...state, threads: this._threadViews(state.threads), runs: this._runViews(state.runs) });
     }
   }
 
   private _sendSnapshot(): void {
     if (!this._view || !this._ready) return;
     const snap = this._model.snapshot();
-    this._post({ type: "snapshot", ...snap, threads: this._threadViews(snap.threads) });
+    this._post({ type: "snapshot", ...snap, threads: this._threadViews(snap.threads), runs: this._runViews(snap.runs) });
   }
 
   private _post(message: unknown): void {

@@ -190,4 +190,34 @@ describe("VisualsView", () => {
     f.send({ type: "clear" });
     expect(f.posted).toMatchObject([{ type: "snapshot", events: [], threads: [] }]);
   });
+
+  it("tells the page where a run's code turns sound logging off, and opens that line", async () => {
+    const doc = fakeDocument("/w/epic.spi", "use_bpm 76\nuse_debug false\nplay 60\n");
+    __test.textDocuments.push(doc);
+    const run = runs.begin(doc as any)!;
+    const f = fakeView();
+    view.resolveWebviewView(f.view as any);
+    f.send({ type: "ready" });
+    view.handleMessage({ address: "/run/started", args: [3, run.workspace] });
+    vi.advanceTimersByTime(100);
+    const state = f.posted.find((m) => m.type === "state");
+    expect(state.runs[0].debugOff).toEqual({ statement: "use_debug false", line: 2, canReveal: true, where: "epic.spi:2" });
+
+    const show = vi.spyOn(vscode.window, "showTextDocument");
+    f.send({ type: "revealDebugOff", job: 3 });
+    await vi.waitFor(() => expect(show).toHaveBeenCalled());
+    const [shown, options] = show.mock.calls[0] as any[];
+    expect(shown).toBe(doc);
+    expect(options.selection.start).toMatchObject({ line: 1, character: 0 });
+    expect(await view.revealDebugOff(99)).toBe(false);
+  });
+
+  it("stops listening for runs when disposed", () => {
+    const doc = fakeDocument("/w/epic.spi", "use_debug false\n");
+    __test.textDocuments.push(doc);
+    view.dispose();
+    const run = runs.begin(doc as any)!;
+    model.handleMessage({ address: "/run/started", args: [5, run.workspace] });
+    expect(model.run(5)?.debugOff).toBeUndefined();
+  });
 });

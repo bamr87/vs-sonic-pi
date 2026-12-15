@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { VisualsModel, midiToName, runLabel, HISTORY_MS } from "../../src/ui/VisualsModel";
+import { VisualsModel, findDebugOff, midiToName, runLabel, HISTORY_MS } from "../../src/ui/VisualsModel";
 
 const T0 = 1_800_000_000_000;
 const msg = (address: string, ...args: unknown[]) => ({ address, args });
@@ -150,5 +150,40 @@ describe("VisualsModel", () => {
     const snap = model.snapshot(T0 + 70_000);
     expect(snap.events.length).toBeLessThanOrEqual(6000);
     expect(snap.threads.length).toBeLessThanOrEqual(64);
+  });
+
+  it("finds where code turns sound logging off", () => {
+    expect(findDebugOff("use_bpm 76\nuse_debug false\nplay 60")).toEqual({ statement: "use_debug false", line: 2 });
+    expect(findDebugOff("  use_debug(false) # quiet log")).toEqual({ statement: "use_debug false", line: 1 });
+    expect(findDebugOff("live_loop :a do\n  with_debug false do\n    play 60\n  end\nend")).toEqual({ statement: "with_debug false", line: 2 });
+    // use_debug hides everything after it, so it wins over an earlier block.
+    expect(findDebugOff("with_debug false do\nend\nuse_debug false\r\n")).toEqual({ statement: "use_debug false", line: 3 });
+    // Comments, true, other words and =begin…=end blocks don't count.
+    expect(findDebugOff("# use_debug false\nuse_debug true\nuse_debug falsey\nputs \"use_debug false\"")).toBeUndefined();
+    expect(findDebugOff("=begin\nuse_debug false\n=end\nplay 60")).toBeUndefined();
+  });
+
+  it("gives a run the logging-off line of the code sent under its workspace", () => {
+    model.runCode("/w/epic.spi", "use_bpm 76\nuse_debug false\n");
+    model.handleMessage(msg("/run/started", 3, "/w/epic.spi"), T0);
+    expect(model.run(3)?.debugOff).toEqual({ statement: "use_debug false", line: 2 });
+
+    // Sent again without it: the next run has no hint, and the first keeps its own.
+    model.runCode("/w/epic.spi", "use_bpm 76\n");
+    model.handleMessage(msg("/run/started", 4, "/w/epic.spi"), T0 + 1000);
+    expect(model.run(4)?.debugOff).toBeUndefined();
+    expect(model.run(3)?.debugOff?.line).toBe(2);
+
+    // Runs the editor did not send (the Sonic Pi app, init.rb) get none.
+    model.handleMessage(msg("/run/started", 0, "init.rb"), T0 + 2000);
+    expect(model.run(0)?.debugOff).toBeUndefined();
+  });
+
+  it("remembers the code of a bounded number of workspaces", () => {
+    for (let i = 0; i < 40; i++) model.runCode(`/w/${i}.spi`, "use_debug false");
+    model.handleMessage(msg("/run/started", 1, "/w/0.spi"), T0);
+    model.handleMessage(msg("/run/started", 2, "/w/39.spi"), T0);
+    expect(model.run(1)?.debugOff).toBeUndefined();
+    expect(model.run(2)?.debugOff?.line).toBe(1);
   });
 });
