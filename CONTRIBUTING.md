@@ -100,6 +100,9 @@ The extension's language data (synths, samples, FX, scales, chords) is extracted
 
 1. Clone the [Sonic Pi repository](https://github.com/sonic-pi-net/sonic-pi) alongside this project
 2. Run `SONIC_PI_PATH=/path/to/sonic-pi npm run extract-data`
+3. Run `SONIC_PI_PATH=/path/to/sonic-pi npm run copy-tutorial` to refresh `media/tutorial/`
+
+Both scripts fail fast: if `SONIC_PI_PATH` does not point at a Sonic Pi checkout they exit non-zero with one line naming the missing file or directory, before anything is copied or written.
 
 ## Reporting Issues
 
