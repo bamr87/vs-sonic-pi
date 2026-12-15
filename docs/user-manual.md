@@ -161,6 +161,8 @@ The **Sonic Pi Visuals** tab in the bottom panel shows the music as it plays. Op
 
 Each thread keeps its colour in every tab. Hover over anything to see what it is; click a lane, a note or a code link to open the thread's code. **Show** picks how many seconds are shown (5 to 60), **Pause** freezes the view (what plays is still recorded) and **Clear** starts afresh. The panel keeps the last minute, so it can be opened after the music has started. The timeline, piano roll and thread table work with Sonic Pi 4 and 5; run rows, code links and stopped states need Sonic Pi 5. With Reduce Motion on, the views redraw once a second instead of scrolling.
 
+The panel learns about each sound from Sonic Pi's log, so it cannot show sounds played after `use_debug false` or inside a `with_debug false` block. When code you run from VS Code does that, the Timeline and Piano roll say why they are empty, and the run's row in the Process tab links to the line. Remove the line (or use `use_debug true`) and run again to see the music.
+
 ---
 
 ## Connection

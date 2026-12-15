@@ -204,3 +204,44 @@ export function describeEvent(ev, threadName) {
       return who;
   }
 }
+
+/**
+ * Why a run's sounds are missing when its code turned Sonic Pi's sound
+ * logging off, as parts: strings, `{ code }` and `{ where, job }` (the
+ * line, which the Process view makes a link). `long` is for the empty
+ * panel, which names the run and says what to change.
+ */
+export function debugOffHint(run, long = false) {
+  const off = run.debugOff;
+  if (!off) return [];
+  const at = off.where ? [" (", { where: off.where, job: run.job }, ")"] : [];
+  const code = { code: off.statement };
+  if (off.statement === "use_debug false") {
+    return long
+      ? [`Run ${run.job} has `, code, ...at, ", which stops Sonic Pi logging its sounds, so there is nothing to draw. Remove it, or use ", { code: "use_debug true" }, ", and run again."]
+      : [code, ...at, " stops Sonic Pi logging sounds, so this run's notes and samples can't be shown."];
+  }
+  return long
+    ? [`Run ${run.job} plays inside `, code, ...at, ", which stops Sonic Pi logging those sounds, so there is nothing to draw. Move them out of that block to see them."]
+    : ["Sounds inside ", code, ...at, " aren't logged, so they can't be shown."];
+}
+
+/**
+ * What the empty panel says, as parts, or undefined when there is
+ * something to draw. A run whose code turned logging off leaves the
+ * Timeline and Piano roll blank; the Process tab shows its runs instead.
+ */
+export function emptyMessage({ events, threads, runs, connected, tab }) {
+  if (!events.length && !threads.length) {
+    return [
+      connected
+        ? "Run some Sonic Pi code (F5) to see its timeline, threads and piano roll here."
+        : "Not connected to Sonic Pi. Connect, then run some code to see it here.",
+    ];
+  }
+  if (tab === "process") return undefined;
+  const latest = runs[0];
+  if (!latest?.debugOff) return undefined;
+  if (events.some((ev) => ev.k === "note" || ev.k === "sample")) return undefined;
+  return debugOffHint(latest, true);
+}

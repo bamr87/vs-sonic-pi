@@ -55,6 +55,19 @@ export interface RunInfo {
   startedT: number;
   endedT?: number;
   error?: string;
+  /** Where its code turns sound logging off, when this window sent it. */
+  debugOff?: DebugOff;
+}
+
+/**
+ * A line that stops Sonic Pi logging sounds. The server tells the editor
+ * about a note or sample only by logging it, so the panel cannot show
+ * sounds played after `use_debug false` or inside `with_debug false`.
+ */
+export interface DebugOff {
+  statement: "use_debug false" | "with_debug false";
+  /** 1-based line in the code that ran, as the server counts lines. */
+  line: number;
 }
 
 /** A cue in one thread that another thread synced on. */
@@ -83,6 +96,37 @@ const MAX_CUE_NAMES = 256;
 const MAX_LINKS = 128;
 /** A synced counts as caused by a cue this close to it in time. */
 const LINK_WINDOW_MS = 250;
+/** How many workspaces' code is remembered until its run starts. */
+const MAX_CODES = 32;
+
+const DEBUG_OFF = /^\s*(use_debug|with_debug)\s*\(?\s*false\b/;
+
+/**
+ * Where `code` turns sound logging off, or undefined. A `use_debug false`
+ * hides everything after it, so it wins over an earlier `with_debug false`
+ * block. Comment lines and `=begin`…`=end` blocks are skipped.
+ */
+export function findDebugOff(code: string): DebugOff | undefined {
+  let block: DebugOff | undefined;
+  let inComment = false;
+  const lines = code.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (inComment) {
+      if (/^=end\b/.test(line)) inComment = false;
+      continue;
+    }
+    if (/^=begin\b/.test(line)) {
+      inComment = true;
+      continue;
+    }
+    const m = DEBUG_OFF.exec(line);
+    if (!m) continue;
+    if (m[1] === "use_debug") return { statement: "use_debug false", line: i + 1 };
+    block ??= { statement: "with_debug false", line: i + 1 };
+  }
+  return block;
+}
 
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
@@ -108,6 +152,8 @@ export class VisualsModel {
   private readonly _epochs = new Map<number, number>();
   /** The latest cue of each name, for linking it to the threads it wakes. */
   private readonly _lastCue = new Map<string, { th: string; t: number }>();
+  /** Per workspace: where the code last sent under it turns logging off. */
+  private readonly _debugOff = new Map<string, DebugOff>();
   private _order = 0;
   private _changed = false;
 
@@ -128,7 +174,8 @@ export class VisualsModel {
         const job = Number(msg.args[0]);
         const workspace = String(msg.args[1] ?? "");
         if (!Number.isFinite(job)) return;
-        this._runs.set(job, { job, workspace, label: runLabel(workspace), startedT: now });
+        const debugOff = this._debugOff.get(workspace);
+        this._runs.set(job, { job, workspace, label: runLabel(workspace), startedT: now, ...(debugOff ? { debugOff } : {}) });
         this._trimRuns();
         this._push({ k: "run", t: now, job, label: runLabel(workspace) });
         this._changed = true;
@@ -179,6 +226,21 @@ export class VisualsModel {
         this._changed = true;
         break;
       }
+    }
+  }
+
+  /**
+   * Code about to be sent under `workspace`. Its run picks up whether it
+   * turns sound logging off when the server reports it started.
+   */
+  runCode(workspace: string, code: string): void {
+    this._debugOff.delete(workspace);
+    const off = findDebugOff(code);
+    if (!off) return;
+    this._debugOff.set(workspace, off);
+    if (this._debugOff.size > MAX_CODES) {
+      const oldest = this._debugOff.keys().next().value;
+      if (oldest !== undefined) this._debugOff.delete(oldest);
     }
   }
 
