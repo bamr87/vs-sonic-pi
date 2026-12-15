@@ -24,7 +24,9 @@ extension.ts (entry point)
     │       ├── Run (selection)
     │       ├── Stop
     │       ├── Record
-    │       └── Beautify
+    │       ├── Beautify
+    │       └── RunRegistry ········ 12-run-effects.md
+    │               └── LineTracker
     │
     ├── LanguageProvider ··········· 04-language-provider.md
     │       ├── TextMate Grammar
@@ -36,6 +38,11 @@ extension.ts (entry point)
     │
     ├── LogManager ················· 05-log-manager.md
     │       └── LogFormatter
+    │
+    ├── RunEffects ················· 12-run-effects.md
+    │
+    ├── VisualsView ················ 13-visuals-panel.md
+    │       └── VisualsModel
     │
     ├── StatusBarManager ··········· 06-status-bar.md
     │
@@ -57,6 +64,8 @@ For someone new to the codebase, the recommended reading order is:
 7. **[04 — Language Provider](./04-language-provider.md)** — Understand the editor experience (syntax, completion, hover, diagnostics).
 8. **[06 — Status Bar](./06-status-bar.md)** — Small but important UI piece.
 9. **[08 — Daemon Spawner](./08-daemon-spawner.md)** — Advanced: auto-starting the server.
+10. **[12 — Run Effects](./12-run-effects.md)** — How server messages about a run find their way back to the editor as flashes, live loop markers and error highlights.
+11. **[13 — Visuals Panel](./13-visuals-panel.md)** — The bottom panel's timeline, process view and piano roll, built from the server's log messages.
 
 ---
 
@@ -75,6 +84,7 @@ Errors are surfaced to the user through three channels:
 | `vscode.window.showErrorMessage` | Connection failures, missing server | "Cannot reach Sonic Pi server." |
 | Output channel (`Sonic Pi Log`) | Server-reported errors, warnings | Runtime error with line number |
 | Problems panel (Diagnostics) | Parsed errors with file/line info | Inline squiggle on the error line |
+| Editor decorations (`RunEffects`) | The same errors, on the line itself | Line washed pink (runtime) or blue (syntax), message at the end of the line |
 
 ### Event Flow
 

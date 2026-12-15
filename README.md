@@ -34,6 +34,14 @@ Connects to a running Sonic Pi instance over OSC with automatic port discovery, 
 
 Sonic Pi runtime errors and syntax errors appear inline in the editor and in the Problems panel — no need to switch windows.
 
+### Run Effects
+
+See your music play in the code, as in the Sonic Pi app: the code you run lights up, each line lights up as it plays, running `live_loop`s show a live activity trace, and error lines are washed pink or blue with the message beside them. The status bar counts running runs. Line flashes and loop markers need Sonic Pi 5.
+
+### Visuals Panel
+
+The **Sonic Pi Visuals** tab in the bottom panel shows your music as it plays: a timeline with a lane per thread (notes, samples, loop iterations, and arrows where a cue wakes a `sync`), a process view of runs and threads with their state and activity, and a piano roll. Click a thread to jump to its code.
+
 ### 55 Bundled Examples
 
 Browse and open examples organized by difficulty: Apprentice, Illusionist, Magician, and Wizard.
@@ -80,7 +88,7 @@ SONIC_PI_PATH=/path/to/sonic-pi npm run copy-tutorial  # refresh media/tutorial/
 ## Requirements
 
 - **VS Code** 1.109+
-- **Sonic Pi** v4.x running on the same machine (or use GitHub Codespaces — see below)
+- **Sonic Pi** 4 or 5 on the same machine, started by the extension or already running (or use GitHub Codespaces — see below); [build Sonic Pi 5 from source in a container](docs/11-local-sonic-pi.md) on Linux
 
 ## Commands, settings and keybindings
 

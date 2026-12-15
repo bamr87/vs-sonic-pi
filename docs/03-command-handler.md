@@ -64,9 +64,8 @@ export function registerCommands(
 | 2 | Get the active text editor. If none, show warning: "No active editor." |
 | 3 | Read the full document text. |
 | 4 | Derive a **stable buffer id** from the document URI (FNV-1a hash, `vscode-<hash>`). Re-running the same document reuses the same server-side buffer — mirroring the GUI's fixed `workspace_zero..nine` ids — so Sonic Pi replaces the previous job instead of accumulating buffers. |
-| 5 | Determine `workspace`: the file's `fsPath`, or `"untitled"` if unsaved. |
-| 6 | Clear diagnostics for the previous run (`DiagnosticsProvider.beginRun`). |
-| 7 | Send `/save-and-run-buffer` with args `[buffer_id, code, workspace]`. |
+| 5 | Record the run with `RunRegistry.begin(document)`, which names its `workspace` (the file's `fsPath`, or the document URI if unsaved), clears the previous run's diagnostics and starts the run flash ([12-run-effects.md](12-run-effects.md)). |
+| 6 | Send `/save-and-run-buffer` with args `[buffer_id, code, workspace]`. Sonic Pi 5 echoes the workspace back in `/flash`, `/live_loop/scope` and `/run/started`. |
 
 ```typescript
 async function runBuffer(cm: ConnectionManager): Promise<void> {
@@ -99,11 +98,11 @@ async function runBuffer(cm: ConnectionManager): Promise<void> {
 |------|--------|
 | 1 | Check connection. |
 | 2 | Get the active editor and its selection. |
-| 3 | If selection is empty, fall back to running the entire buffer (delegate to `runBuffer`). |
-| 4 | Read only the selected text. |
-| 5 | Send `/run-code` with args `["vscode", selectedCode]`. |
+| 3 | If the selection is empty, run the current line. |
+| 4 | Record the run with `RunRegistry.begin(document, range)`: the workspace is `<path>:<first>-<last>` (1-based lines), and the selected text is padded with blank lines and spaces so it starts at its own line and column. |
+| 5 | Send `/run-code` with args `[code, workspace]`. |
 
-The `/run-code` endpoint is designed for alternative front-ends and does not require a filename or workspace.
+The padding makes the server's line numbers the document's, so errors and flashes from a selection land on the right lines. Sonic Pi 5 takes the workspace as the optional third `/run-code` argument; Sonic Pi 4 ignores it. The live_loop CodeLens (`sonicpi.runLiveLoop`) runs its loop's lines the same way.
 
 ### sonicpi.stop — Stop All
 

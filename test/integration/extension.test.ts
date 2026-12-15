@@ -1,5 +1,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
+// Isolate from the host machine: connect/disconnect read and delete
+// port-info under the home directory, which must not be the user's real
+// ~/.sonic-pi while Sonic Pi is running there.
+vi.mock("os", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("os")>();
+  return {
+    ...actual,
+    homedir: () => actual.tmpdir() + "/vs-sonicpi-nonexistent-home",
+  };
+});
+
 let serverMessageCb: ((msg: unknown[]) => void) | undefined;
 const sentMessages: Array<{ address: string; args: any[] }> = [];
 

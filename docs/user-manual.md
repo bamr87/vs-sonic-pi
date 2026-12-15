@@ -124,6 +124,42 @@ Runtime errors and syntax errors from Sonic Pi appear directly in VS Code:
 - Inline squiggly underlines on the error line
 - Entries in the **Problems** panel (`Ctrl+Shift+M`)
 - Errors clear when you edit the file
+- The error line itself is highlighted, pink for a runtime error and blue for a syntax error, with the message at the end of the line (see [Run Effects](#run-effects))
+
+When you run a selection or a single `live_loop`, errors are reported at their line in the file, not their line within the selection.
+
+### Run Effects
+
+Like the Sonic Pi app, the editor shows what your code is doing while it plays:
+
+- **Run flash:** the code you run lights up for half a second.
+- **Line flash:** each line lights up as it plays a sound, and each `live_loop`'s first and last lines light up every time round.
+- **Live loop markers:** a running `live_loop` shows `● ▁▂▆▁▄▁▆▁` after its first line, a one-second trace of how busy it is. The marker goes when the loop stops.
+- **Error highlight:** the line of an error is washed pink (runtime) or blue (syntax), with the message after it.
+- **Run count:** the status bar shows `Sonic Pi: 2 runs` while code is running.
+
+Line flashes, live loop markers and the run count need Sonic Pi 5; the run flash and error highlights work with Sonic Pi 4 too. The effects follow your edits, so typing above a playing loop keeps its flashes on the right lines.
+
+Each effect has a setting (`sonicpi.effects.runFlash`, `flashCode`, `flashGutter`, `liveLoops`, `errorHighlight`); `flashGutter` also puts a dot in the gutter and is off by default. If VS Code's **Reduce Motion** (`workbench.reduceMotion`) is `on`, nothing flashes and the loop marker reads `● live`. To change the colours, set them in your settings:
+
+```jsonc
+"workbench.colorCustomizations": {
+  "sonicpi.lineFlashBackground": "#00b4ff55",
+  "sonicpi.liveLoopForeground": "#00b4ff"
+}
+```
+
+The colours are `sonicpi.runFlashBackground`, `sonicpi.lineFlashBackground`, `sonicpi.liveLoopForeground`, `sonicpi.runtimeErrorBackground`, `sonicpi.runtimeErrorForeground`, `sonicpi.syntaxErrorBackground` and `sonicpi.syntaxErrorForeground`.
+
+### Visuals Panel
+
+The **Sonic Pi Visuals** tab in the bottom panel shows the music as it plays. Open it from the panel, with **Sonic Pi: Show Visuals**, or from **Show Visuals** in the Controls view. It has three tabs:
+
+- **Timeline:** a lane for each thread (`⟳` a `live_loop`, `⇉` an `in_thread`, `▶` a run's main code) scrolling towards a pink "now" line. Notes are bars as long as they sound, labelled with their notes; samples are diamonds; a thin line marks each time a loop goes round; a dashed line shows a thread waiting in `sync`, and an arrow joins the cue that wakes it. Run starts, ends and errors are marked across the lanes.
+- **Process:** each run, with a table of its threads: playing, idle, waiting for a cue or stopped; how many times each loop has gone round; how many sounds it has played; its activity over the last four seconds; its last sound; and a link to its code. Underneath, which threads cue which.
+- **Piano roll:** the notes against a keyboard, keys lighting up as they sound, with a row for each sample underneath. In a short panel it shows only the pitches played.
+
+Each thread keeps its colour in every tab. Hover over anything to see what it is; click a lane, a note or a code link to open the thread's code. **Show** picks how many seconds are shown (5 to 60), **Pause** freezes the view (what plays is still recorded) and **Clear** starts afresh. The panel keeps the last minute, so it can be opened after the music has started. The timeline, piano roll and thread table work with Sonic Pi 4 and 5; run rows, code links and stopped states need Sonic Pi 5. With Reduce Motion on, the views redraw once a second instead of scrolling.
 
 ---
 
@@ -183,6 +219,16 @@ If Sonic Pi is installed in a non-standard location:
 ```json
 {
   "sonicpi.sonicPiPath": "/opt/sonic-pi"
+}
+```
+
+### Example: Sonic Pi in a Container or Sandbox
+
+If Sonic Pi runs somewhere the extension cannot start `daemon.rb` directly — a container, or a Flatpak VS Code on Linux — point `sonicpi.daemonCommand` at a launcher that starts the daemon and passes its output through. It can only be set in user settings. [Local Sonic Pi from source](11-local-sonic-pi.md) sets one up with Podman:
+
+```json
+{
+  "sonicpi.daemonCommand": ["/path/to/vs-sonic-pi/scripts/local-sonic-pi/sonic-pi-local", "daemon"]
 }
 ```
 

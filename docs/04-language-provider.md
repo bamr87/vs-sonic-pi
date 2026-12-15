@@ -297,8 +297,12 @@ Syntax Error: [buffer workspace_0, line 3]
    - "Syntax Error" → DiagnosticSeverity.Error
    - "Runtime Error" → DiagnosticSeverity.Error
    - "Warning" → DiagnosticSeverity.Warning
-5. Map to the active editor's document URI.
-6. Create vscode.Diagnostic at the extracted line.
+5. Find the document and line through the RunRegistry (12-run-effects.md):
+   the job's workspace from /run/started, else the last run, else the
+   active Sonic Pi editor; the line follows edits made since the run.
+   Prefer the line argument (args[3]) over the text; Sonic Pi 5 may also
+   send a column span, used as the diagnostic's range.
+6. Create vscode.Diagnostic at that line.
 7. Add to the DiagnosticCollection.
 ```
 

@@ -40,6 +40,11 @@ export function findRubyForDaemon(daemonRbPath: string): string {
   return "ruby";
 }
 
+/**
+ * Options are read each time the daemon is spawned, so callers may pass an
+ * object with getters (backed by settings) and a Restart Daemon picks up
+ * changes without reloading the window.
+ */
 export interface DaemonSpawnerOptions {
   /**
    * Ask scsynth to open audio inputs (needed for live_audio). Off by
@@ -47,7 +52,19 @@ export interface DaemonSpawnerOptions {
    * macOS permission prompt and can silently break audio when the input
    * device's sample rate differs from the output's.
    */
-  audioInputs?: boolean;
+  readonly audioInputs?: boolean;
+  /**
+   * Command that starts the daemon in place of `ruby daemon.rb` — for a
+   * Sonic Pi that lives in a container or sandbox the extension host cannot
+   * exec into directly. Daemon flags are appended; the port line is read
+   * from its STDOUT exactly as for daemon.rb.
+   */
+  readonly daemonCommand?: readonly string[];
+}
+
+export interface DaemonLaunch {
+  command: string;
+  args: string[];
 }
 
 export class DaemonSpawner implements vscode.Disposable {
@@ -59,6 +76,32 @@ export class DaemonSpawner implements vscode.Disposable {
     private readonly _customPath?: string,
     private readonly _opts: DaemonSpawnerOptions = {}
   ) {}
+
+  /**
+   * How the daemon would be started right now, or undefined when there is
+   * neither a daemon command nor a daemon.rb to run.
+   */
+  resolveLaunch(): DaemonLaunch | undefined {
+    // daemon.rb only checks ARGV[0], so the flag must come right after the
+    // script path (or be the launcher's last argument, which it forwards).
+    const flags = this._opts.audioInputs ? [] : ["--no-scsynth-inputs"];
+
+    const custom = this._opts.daemonCommand ?? [];
+    if (custom.length > 0) {
+      return { command: custom[0], args: [...custom.slice(1), ...flags] };
+    }
+
+    const daemonPath = this.findDaemonPath();
+    if (!daemonPath) return undefined;
+    return {
+      command: findRubyForDaemon(daemonPath),
+      args: [daemonPath, ...flags],
+    };
+  }
+
+  canSpawn(): boolean {
+    return this.resolveLaunch() !== undefined;
+  }
 
   findDaemonPath(): string | undefined {
     if (this._customPath) {
@@ -88,22 +131,16 @@ export class DaemonSpawner implements vscode.Disposable {
    * Rejects if the daemon fails to start or prints an error.
    */
   async spawn(): Promise<PortMap> {
-    const daemonPath = this.findDaemonPath();
-    if (!daemonPath) {
+    const launch = this.resolveLaunch();
+    if (!launch) {
       throw new Error(
-        "Could not find Sonic Pi daemon.rb. " +
-          "Set sonicpi.sonicPiPath in settings to your Sonic Pi installation."
+        "Could not find Sonic Pi daemon.rb. Set sonicpi.sonicPiPath to your " +
+          "Sonic Pi installation, or sonicpi.daemonCommand to a launcher."
       );
     }
 
-    // daemon.rb only checks ARGV[0], so the flag must come right after the
-    // script path.
-    const daemonArgs = this._opts.audioInputs
-      ? [daemonPath]
-      : [daemonPath, "--no-scsynth-inputs"];
-
     return new Promise<PortMap>((resolve, reject) => {
-      const proc = spawn(findRubyForDaemon(daemonPath), daemonArgs, {
+      const proc = spawn(launch.command, launch.args, {
         stdio: ["pipe", "pipe", "pipe"],
         detached: false,
       });
@@ -113,8 +150,13 @@ export class DaemonSpawner implements vscode.Disposable {
       let resolved = false;
 
       proc.stdout?.on("data", (data: Buffer) => {
+        if (resolved) return;
         stdoutBuffer += data.toString();
         const lines = stdoutBuffer.split("\n");
+        // Keep the unterminated tail for the next chunk: a port line split
+        // across two reads must not be parsed half-way (it could still look
+        // like a valid line, with a truncated token).
+        stdoutBuffer = lines.pop() ?? "";
 
         for (const line of lines) {
           if (resolved) break;

@@ -148,7 +148,7 @@ export class ConnectionManager implements vscode.Disposable {
       if (existingPorts) {
         ports = existingPorts;
         triedPortFile = true;
-      } else if (this._daemonSpawner.findDaemonPath() && !this._daemonSpawner.isRunning) {
+      } else if (this._daemonSpawner.canSpawn() && !this._daemonSpawner.isRunning) {
         try {
           ports = await this._daemonSpawner.spawn();
         } catch {
@@ -164,7 +164,7 @@ export class ConnectionManager implements vscode.Disposable {
       if (!connected && triedPortFile) {
         this._portDiscovery.clearDiscoveredPortInfo();
 
-        if (this._daemonSpawner.findDaemonPath() && !this._daemonSpawner.isRunning) {
+        if (this._daemonSpawner.canSpawn() && !this._daemonSpawner.isRunning) {
           try {
             ports = await this._daemonSpawner.spawn();
           } catch {

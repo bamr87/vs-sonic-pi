@@ -44,8 +44,31 @@ describe("parseDaemonOutput", () => {
     expect(result!.token).toBe(99999);
   });
 
-  it("returns undefined for fewer than 8 values", () => {
+  it("parses a Sonic Pi 5 six-value line (no Tau ports, token last)", () => {
+    // v5.0.0 daemon.rb: daemon gui-listen gui-send scsynth osc-cues token
+    const result = parseDaemonOutput("34511 34512 34513 34514 34515 -1876543210");
+    expect(result).toEqual({
+      daemon: 34511,
+      guiListenToServer: 34512,
+      guiSendToServer: 34513,
+      scsynth: 34514,
+      oscCues: 34515,
+      tauApi: 0,
+      tauPhx: 0,
+      token: -1876543210,
+    });
+  });
+
+  it("returns undefined for fewer than 6 values", () => {
     expect(parseDaemonOutput("4560 4558 4557")).toBeUndefined();
+  });
+
+  it("returns undefined for 7 values (neither the v4 nor the v5 format)", () => {
+    expect(parseDaemonOutput("4560 4558 4557 4556 4559 4561 123")).toBeUndefined();
+  });
+
+  it("returns undefined for non-integer values", () => {
+    expect(parseDaemonOutput("4560 4558 4557 4556 4559 1.5")).toBeUndefined();
   });
 
   it("returns undefined for non-numeric values", () => {

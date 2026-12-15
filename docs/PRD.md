@@ -204,6 +204,8 @@ The extension **replaces the Qt/C++ GUI** as the front-end. It becomes the edito
 | FR-20 | **MIDI monitor** | Show MIDI in/out events. |
 | FR-21 | **Audio scope** | Webview-based waveform/spectrum visualizer (stretch). |
 | FR-22 | **Multi-buffer workspaces** | Map VS Code editor tabs to Sonic Pi workspace names. |
+| FR-23 | **Run feedback effects** | Show the Sonic Pi app's run-time feedback in the editor: light up the code that ran, light up each line as it plays (Sonic Pi 5 `/flash`), mark running `live_loop`s (`/live_loop/scope`), highlight error lines with their message; effects follow edits, honour Reduce Motion and use theme colours. |
+| FR-24 | **Visuals panel** | A bottom-panel view of what plays: a timeline of threads (notes, samples, loop iterations, cues and syncs), a process view of runs and threads (state, iterations, activity, code location) and a piano roll; clicking a thread opens its code; honours Reduce Motion and uses theme colours. |
 
 ---
 
@@ -1034,9 +1036,9 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | [SONICPI-010](../features/features.yml) | Hover documentation | tbd | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-10 |
 | [SONICPI-011](../features/features.yml) | Examples | shipped | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-11 |
 | [SONICPI-012](../features/features.yml) | Run selection | shipped | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-12 |
-| [SONICPI-013](../features/features.yml) | Error reporting | tbd | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-13 |
-| [SONICPI-014](../features/features.yml) | Status bar | tbd | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-14 |
-| [SONICPI-015](../features/features.yml) | Daemon auto-start | tbd | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-15 |
+| [SONICPI-013](../features/features.yml) | Error reporting | shipped | [`src/language/DiagnosticsProvider.ts`](../src/language/DiagnosticsProvider.ts) · [`docs/04-language-provider.md`](04-language-provider.md) | FR-13 |
+| [SONICPI-014](../features/features.yml) | Status bar | shipped | [`src/ui/StatusBarManager.ts`](../src/ui/StatusBarManager.ts) · [`docs/06-status-bar.md`](06-status-bar.md) | FR-14 |
+| [SONICPI-015](../features/features.yml) | Daemon auto-start | shipped | [`src/connection/DaemonSpawner.ts`](../src/connection/DaemonSpawner.ts) · [`docs/08-daemon-spawner.md`](08-daemon-spawner.md) | FR-15 |
 | [SONICPI-016](../features/features.yml) | Recording | shipped | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-16 |
 | [SONICPI-017](../features/features.yml) | Beautify / Align | shipped | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-17 |
 | [SONICPI-018](../features/features.yml) | Tutorial webview | shipped | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-18 |
@@ -1045,6 +1047,8 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | [SONICPI-021](../features/features.yml) | Audio scope | tbd | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-21 |
 | [SONICPI-022](../features/features.yml) | Multi-buffer workspaces | tbd | [`src`](../src) · [`docs/PRD.md`](PRD.md) | FR-22 |
 | [SONICPI-023](../features/features.yml) | Constitution missions | planned | [`docs/constitution.md`](constitution.md) · [`docs/PRD.md`](PRD.md) | MR1 |
+| [SONICPI-024](../features/features.yml) | Run effects | shipped | [`src/ui/RunEffects.ts`](../src/ui/RunEffects.ts) · [`docs/12-run-effects.md`](12-run-effects.md) | FR-23 |
+| [SONICPI-025](../features/features.yml) | Visuals panel | shipped | [`src/ui/VisualsView.ts`](../src/ui/VisualsView.ts) · [`docs/13-visuals-panel.md`](13-visuals-panel.md) | FR-24 |
 
 **Requirement → feature trace**
 
@@ -1073,6 +1077,8 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | FR-21 | SONICPI-021 |
 | FR-22 | SONICPI-022 |
 | MR1 | SONICPI-023 |
+| FR-23 | SONICPI-024 |
+| FR-24 | SONICPI-025 |
 <!-- features:end -->
 
 ## 13. Success Metrics

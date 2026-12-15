@@ -17,6 +17,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Sonic Pi: New Loop File`** command — opens a ready-to-run starter file with two synced live loops
 - **`Sonic Pi: Open Log`** command and Controls sidebar entry
 - `OscTransport.request()` — send-and-await-reply helper with timeout, now backing ping and beautify
+- **Sonic Pi 5 support** — the daemon's 6-value v5 port line (SuperSonic replaced scsynth and Tau) is parsed alongside the 8-value v4 line; before, the extension could not connect to a Sonic Pi 5 daemon it spawned
+- **`sonicpi.daemonCommand`** setting (user settings only) — start the daemon through a launcher, e.g. a container or a Flatpak sandbox hop, instead of `ruby daemon.rb`
+- **Local Sonic Pi from source** — `scripts/local-sonic-pi/` builds Sonic Pi 5 from source in Podman and runs its server with audio straight to the host's PipeWire ([guide](docs/11-local-sonic-pi.md))
+- **Run effects** — the Sonic Pi app's run-time feedback in the editor: the code you run lights up, each line lights up as it plays, running `live_loop`s show a live marker with an activity trace, and error lines are washed pink (runtime) or blue (syntax) with the message at the end of the line. Effects follow edits made while the music plays, honour Reduce Motion, use theme colours (`sonicpi.lineFlashBackground` and others) and can be turned off one by one (`sonicpi.effects.*`). Line flashes and loop markers need Sonic Pi 5 ([design](docs/12-run-effects.md))
+- **Run count in the status bar** — `Sonic Pi: 2 runs` while code is running (Sonic Pi 5)
+- **Visuals panel** — a **Sonic Pi Visuals** tab in the bottom panel (`Sonic Pi: Show Visuals`) with a **Timeline** of every thread's notes, samples, loop iterations and cues (arrows show a cue waking a `sync`), a **Process** view of runs and threads (state, iterations, sounds, activity, a link to the code) and a **Piano roll** that folds to the pitches played when the panel is short. Theme colours, Reduce Motion, pause and clear ([design](docs/13-visuals-panel.md))
+
+### Fixed
+
+- `sonicpi.audioInputs` now takes effect on **Restart Daemon**, as its description says; it was read only once at activation
+- The daemon's port line is parsed only once complete, so a line split across two stdout reads can no longer yield a truncated token
+- Server info messages show their text in the log; `[info] 0` printed the message's style number instead
+- Errors from **Run Selection** and the live_loop CodeLens are reported at their line in the file, not their line within the selection
+- Running the tests no longer deletes a running Sonic Pi's `~/.sonic-pi/port-info`
 
 ### Changed
 

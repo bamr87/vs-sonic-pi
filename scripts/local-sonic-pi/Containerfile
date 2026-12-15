@@ -1,0 +1,38 @@
+# Build + runtime environment for a from-source Sonic Pi 5 on any Linux host
+# with Podman and PipeWire (made for SteamOS, whose read-only root has no
+# toolchain). The image holds only toolchains and libraries: the Sonic Pi
+# source tree is bind-mounted at the SAME absolute path it has on the host, so
+# the build lands in the host tree and the paths the extension passes
+# (e.g. .../app/server/ruby/bin/daemon.rb) mean the same thing inside and out.
+#
+# Package list = Sonic Pi v5.0.0 packaging/debian/control Build-Depends, plus:
+#   libpipewire-0.3-dev  SuperSonic compiles its native PipeWire backend only
+#                        when these headers exist (libpipewire is dlopen'd at
+#                        run time), so audio goes straight to the host's
+#                        PipeWire socket with no JACK/PulseAudio bridging.
+#   zlib1g-dev libssl-dev  native extension of the vendored rugged gem.
+#   sox                  runtime dependency of sonic-pi-server.
+#
+# Used by scripts/local-sonic-pi/sonic-pi-local (build | daemon | shell).
+FROM docker.io/library/debian:trixie
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential git ca-certificates pkgconf cmake ninja-build \
+      cargo rustc \
+      ruby ruby-all-dev rake ruby-minitest ruby-mocha \
+      libasound2-dev libjack-jackd2-dev libpipewire-0.3-dev \
+      libaubio-dev libflac-dev libogg-dev libvorbis-dev libsndfile1-dev \
+      libudev-dev zlib1g-dev libssl-dev \
+      libfontconfig-dev libfreetype-dev fonts-hack \
+      libx11-dev libxcomposite-dev libxcursor-dev libxinerama-dev libxrandr-dev \
+      qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools \
+      libqt6opengl6-dev libqscintilla2-qt6-dev \
+      sox pipewire-bin \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+LABEL org.opencontainers.image.title="sonic-pi-local" \
+      org.opencontainers.image.description="Toolchain and runtime for a from-source Sonic Pi 5 (bind-mounted)"

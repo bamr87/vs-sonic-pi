@@ -38,7 +38,20 @@ export interface SonicPiConfig {
   heartbeatInterval: number;
   sonicPiPath: string;
   audioInputs: boolean;
+  daemonCommand: string[];
   logLevel: LogLevel;
+  effects: EffectsConfig;
+}
+
+/** Which run effects to show in the editor (`sonicpi.effects.*`). */
+export interface EffectsConfig {
+  runFlash: boolean;
+  flashCode: boolean;
+  flashGutter: boolean;
+  liveLoops: boolean;
+  errorHighlight: boolean;
+  /** VS Code's `workbench.reduceMotion` is "on": no flashing or moving effects. */
+  reduceMotion: boolean;
 }
 
 export interface OptInfo {
